@@ -133,7 +133,7 @@ async function boot(){
   cast=(Array.isArray(cast)?cast:[]).map(a=>({films:[],aliases:'',...a,id:String(a.id||''),photo:direct(a.photo)||null}));
   dpage={title:'',text:'',characters:[],...(dpage&&typeof dpage==='object'&&!Array.isArray(dpage)?dpage:{})};dpage.bg=direct(dpage.bg)||null;
   dpage.characters=(Array.isArray(dpage.characters)?dpage.characters:[]).map(c=>({...c,id:String(c.id||''),name:c.name||'',photo:direct(c.photo)||null}));
-  films=(Array.isArray(films)?films:[]).map(prep).sort((a,b)=>{const x=Number.isFinite(a.order),y=Number.isFinite(b.order);return x&&y?a.order-b.order:x?1:y?-1:(b.created||0)-(a.created||0)});
+  films=(Array.isArray(films)?films:[]).map(prep).sort((a,b)=>{const x=Number.isFinite(a.order),y=Number.isFinite(b.order);return x&&y?a.order-b.order:x?-1:y?1:(a.created||0)-(b.created||0)});
   const L=[['Telegram',S.telegram],['ВКонтакте',S.vk],['YouTube',S.youtube]].filter(x=>safe(x[1]));
   $('foot').innerHTML=((L.length||safe(S.donate))?'<div class="soc">'+L.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')+(safe(S.donate)?`<a class="btn rec sm" href="${esc(S.donate)}" target="_blank" rel="noopener">Поддержать проект</a>`:'')+'</div>':'')+
     `<p>© ${new Date().getFullYear()} MARVELTEKA</p><p class="disc">Неофициальный фан-проект. Marvel и все связанные персонажи — собственность Marvel Entertainment / The Walt Disney Company.</p><p><a href="admin.html">Админ-панель</a></p>`;
@@ -166,7 +166,7 @@ function hero(){const f=films.find(x=>x.featured)||films[0];if(!f)return '';cons
   return `<section class="hero"${bg}><span class="k">${f.upcoming?'Скоро в кино':'Выбор MARVELTEKA'}</span><h2>${esc(shortTitle(f.title))}</h2>${f.desc?`<p>${esc(f.desc)}</p>`:''}<div><a class="btn rec" href="#/film/${f.id}">${f.upcoming?'Смотреть трейлер':'Смотреть онлайн'}</a><a class="btn" href="#/film/${f.id}">Подробнее</a></div></section>`}
 function pager(path,q,p,n){if(n<2)return '';let h='<nav class="pager" aria-label="Страницы">';for(let i=1;i<=n;i++){const u=new URLSearchParams(q);u.set('page',i);h+=`<a href="#${path}?${u}"${i===p?' aria-current="page"':''}>${i}</a>`}return h+'</nav>'}
 function list(path,q){
-  const T={'/':'Все фильмы и сериалы Marvel','/film':'Фильмы','/cartoon':'Мультфильмы','/soon':'Скоро в кино','/serial':'Сериалы','/dub':'Наш дубляж','/doom':'Подготовка к Судному Дню'};
+  const T={'/':'Все фильмы и сериалы КВМ по хронологии','/film':'Фильмы','/cartoon':'Мультфильмы','/soon':'Скоро в кино','/serial':'Сериалы','/dub':'Наш дубляж','/doom':'Подготовка к Судному Дню'};
   let r=films.filter(f=>path==='/doom'?f.doom:true);
   if(path==='/film')r=r.filter(f=>f.type!=='serial');else if(path==='/serial')r=r.filter(f=>f.type==='serial');else if(path==='/cartoon')r=r.filter(f=>f.type==='cartoon'||f.type==='anime');else if(path==='/soon')r=r.filter(f=>f.upcoming);else if(path==='/doom')r=r.filter(f=>f.doom);
   const g=q.get('genre'),y=q.get('year'),c=q.get('country'),s=(q.get('q')||'').toLowerCase();
