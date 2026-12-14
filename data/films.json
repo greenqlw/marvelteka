@@ -1187,5 +1187,129 @@
   "episodes": [],
   "trailers": [],
   "created": 1797265251675
+ },
+ {
+  "id": "01f8a25bf7",
+  "title": "Каратель 1 сезон (2017) / Marvel's The Punisher",
+  "desc": "После того как Фрэнк Касл отомстил людям, ответственным за гибель его жены и детей, он обнаруживает заговор, который выходит далеко за пределы криминального мира Нью-Йорка. Теперь, известный как Каратель, он должен раскрыть правду о несправедливости, затрагивающей не только его семью.",
+  "year": "2017",
+  "release": "",
+  "upcoming": false,
+  "type": "serial",
+  "genres": [
+   "боевик",
+   "криминал",
+   "драма",
+   "триллер",
+   "научная фантастика."
+  ],
+  "director": "Джет Уилкинсон, Кевин Хукс, Джим О'Хэнлон, Стивен Серджик, Стивен Кей, Салли Ричардсон-Уитфилд, Кари Скогланд, Дирбла Уолш, Антонио Кампос и др.",
+  "actors": "Джон Бернтал, Бен Барнс, Эбон Мосс-Бакрак, Эмбер Роуз Рева, Дебора Энн Уолл, Джейсон Р. Мур, Джош Стюарт, Флориана Лима, Джорджия Уигэм, Дэниел Уэббер, Пол Шульце, Шохре Агдашлу.",
+  "country": "США",
+  "rating": 79,
+  "featured": false,
+  "hero": false,
+  "heroLabel": "",
+  "chrono": "2016",
+  "ours": false,
+  "doom": false,
+  "poster": "posters/01f8a25bf7-06657b.jpg",
+  "video": null,
+  "dub": null,
+  "episodes": [
+   {
+    "id": "c4aa5804",
+    "season": 1,
+    "title": "3 Утра",
+    "video": "https://vkvideo.ru/video-241331785_456239139?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "2c52ff98",
+    "season": 1,
+    "title": "Два мертвеца",
+    "video": "https://vkvideo.ru/video-241331785_456239138?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "1aa27b05",
+    "season": 1,
+    "title": "Кандагар",
+    "video": "https://vkvideo.ru/video-241331785_456239143?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "f1f9242c",
+    "season": 1,
+    "title": "Пополнение",
+    "video": "https://vkvideo.ru/video-241331785_456239141?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "de1a86fd",
+    "season": 1,
+    "title": "Ганнер",
+    "video": "https://vkvideo.ru/video-241331785_456239137?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "78238966",
+    "season": 1,
+    "title": "Козёл Иуды",
+    "video": "https://vkvideo.ru/video-241331785_456239142?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "fb9b3e49",
+    "season": 1,
+    "title": "Перекрестия",
+    "video": "https://vkvideo.ru/video-241331785_456239133?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "ba2a9f2f",
+    "season": 1,
+    "title": "Холодное оружие",
+    "video": "https://vkvideo.ru/video-241331785_456239132?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "1b4cb166",
+    "season": 1,
+    "title": "Прямо на врага",
+    "video": "https://vkvideo.ru/video-241331785_456239131?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "32ddecca",
+    "season": 1,
+    "title": "Добродетель порочного",
+    "video": "https://vkvideo.ru/video-241331785_456239136?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "36e6ccf9",
+    "season": 1,
+    "title": "Опасность близко",
+    "video": "https://vkvideo.ru/video-241331785_456239134?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "83123fcc",
+    "season": 1,
+    "title": "Дом",
+    "video": "https://vkvideo.ru/video-241331785_456239140?pl=-241331785_12",
+    "dub": null
+   },
+   {
+    "id": "d1ca2f73",
+    "season": 1,
+    "title": "Помни о смерти",
+    "video": "https://vkvideo.ru/video-241331785_456239135?pl=-241331785_12",
+    "dub": null
+   }
+  ],
+  "trailers": [],
+  "created": 1797265758124
  }
 ]
