@@ -27,14 +27,13 @@ progress{width:100%;height:10px;accent-color:var(--rec)}.login{max-width:560px;m
 <div class="wrap">
 <header class="top"><a class="logo" href="index.html"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>MARVELTEKA</a><nav><a href="index.html">На сайт</a><button class="btn sm" id="out" hidden>Выйти</button></nav></header>
 <div class="box login" id="login" hidden>
-  <h2 class="t">Вход для студии</h2>
+  <h2 class="t">Вход в админку</h2>
   <ol>
     <li>На GitHub откройте Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
     <li>В «Repository access» выберите только репозиторий этого сайта, в «Permissions → Contents» поставьте <b>Read and write</b>.</li>
-    <li>Скопируйте токен (начинается с <code>github_pat_</code>) и вставьте ниже. Он хранится только в этом браузере.</li>
+    <li>Скопируйте токен (начинается с <code>github_pat_</code>) и вставьте ниже. Больше ничего вводить не нужно: репозиторий определится по токену. Токен хранится только в этом браузере.</li>
   </ol>
   <form class="f" id="lf">
-    <label>Репозиторий <span class="hint">(владелец/название, например ivan/marvelteka)</span><input type="text" id="repo" required placeholder="владелец/репозиторий"></label>
     <label>Токен<input type="password" id="pw" autocomplete="off" required></label>
     <p class="err" id="lerr"></p><button class="btn rec">Войти</button></form>
 </div>
@@ -148,7 +147,7 @@ async function readJson(file,fallback){
 async function mutate(file,fallback,fn,msg){
   for(let i=0;i<3;i++){
     const {data,sha}=await readJson(file,fallback),out=fn(data);
-    try{await gh(q(file),{method:'PUT',body:JSON.stringify({message:msg,content:enc(JSON.stringify(out,null,1)+'\n'),branch:cfg.branch,...(sha?{sha}:{})})});return out}
+    try{await gh(q(file),{method:'PUT',body:JSON.stringify({message:msg,content:enc(JSON.stringify(out,null,1)+'\n'),branch:cfg.branch,...(sha?{sha}:{})})});toast();return out}
     catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}}}
 const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('Не удалось прочитать файл'));r.readAsDataURL(f)});
 async function uploadPoster(file,id){
@@ -160,15 +159,26 @@ async function dropFile(path){try{const j=await gh(q(path)+'?ref='+encodeURIComp
 /* --- вход --- */
 function show(ok){$('login').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!ok}
 function logout(){cfg=null;try{localStorage.removeItem('rvcfg')}catch(e){}show(false)}
+async function findRepo(token){
+  const H={Accept:'application/vnd.github+json',Authorization:'Bearer '+token};
+  const g=guessRepo();if(g){const r=await fetch('https://api.github.com/repos/'+g,{headers:H});if(r.ok)return g}
+  const r=await fetch('https://api.github.com/user/repos?per_page=100&sort=updated',{headers:H});
+  if(r.status===401)throw new Error('Токен не подошёл');
+  const l=r.ok?(await r.json()).filter(x=>x.permissions&&x.permissions.push):[];
+  const m=l.filter(x=>/marvelteka/i.test(x.name)),p=m.length?m:l;
+  if(p.length===1)return p[0].full_name;
+  throw new Error(p.length?'Токену доступно несколько репозиториев. Создайте токен только для репозитория сайта.':'Не найден репозиторий с правом записи. Проверьте доступ токена (Contents: Read and write).');
+}
+function toast(){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e23636;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center';document.body.appendChild(e)}
+  e.textContent='Сохранено на сайте. Сайт обновится через 1–2 минуты.';e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000)}
 function guessRepo(){const h=location.hostname,p=location.pathname.split('/').filter(Boolean);
   if(!h.endsWith('.github.io'))return '';const o=h.split('.')[0];return o+'/'+((p[0]&&!/\.html?$/.test(p[0]))?p[0]:h)}
 async function start(){
   if(cfg&&cfg.token){try{await load();await loadSettings();show(true);return}catch(e){if(!cfg)return}}
-  $('repo').value=(cfg&&cfg.repo)||guessRepo();show(false)}
+  show(false)}
 $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';
-  const repo=$('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
-  cfg={repo,token:$('pw').value.trim(),branch:'main'};
-  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('У токена нет права записи (Contents: Read and write)');
+  const token=$('pw').value.trim();cfg={repo:'',token,branch:'main'};
+  try{cfg.repo=await findRepo(token);const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('У токена нет права записи (Contents: Read and write)');
     cfg.branch=r.default_branch;localStorage.setItem('rvcfg',JSON.stringify(cfg));$('pw').value='';await load();await loadSettings();show(true)}
   catch(x){$('lerr').textContent=x.status===404?'Репозиторий не найден или токен не имеет к нему доступа':x.message;cfg=null}};
 $('out').onclick=logout;
