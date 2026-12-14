@@ -133,7 +133,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const isS=t=>t==='serial'||t==='cartoonserial',TXT=['title','chrono','desc','director','year','actors','type','country','rating','genres','release','poster','video','dub','heroLabel'],CHK=['ours','featured','doom','hero'],SK=['about','team','contacts','email','telegram','vk','youtube','donate'];
 const byOrder=(a,b)=>{const x=Number.isFinite(a.order),y=Number.isFinite(b.order);return x&&y?a.order-b.order:x?-1:y?1:(a.created||0)-(b.created||0)};let orderDirty=false;
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let cfg=null;try{cfg=JSON.parse(localStorage.getItem('rvcfg')||'null')}catch(e){}
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem('mtcfg')||'null')}catch(e){}
 
 /* --- работа с GitHub API --- */
 const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
@@ -161,8 +161,8 @@ async function uploadPoster(file,id){
 async function dropFile(path){try{const j=await gh(q(path)+'?ref='+encodeURIComponent(cfg.branch));await gh(q(path),{method:'DELETE',body:JSON.stringify({message:'Удалить '+path,sha:j.sha,branch:cfg.branch})})}catch(e){}}
 
 /* --- вход --- */
-function show(ok){$('login').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!ok}
-function logout(){cfg=null;try{localStorage.removeItem('rvcfg')}catch(e){}show(false)}
+function show(ok){$('login').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!ok;$('out').textContent=ok&&cfg?'Выйти ('+cfg.repo+')':'Выйти'}
+function logout(){cfg=null;try{localStorage.removeItem('mtcfg')}catch(e){}show(false)}
 async function findRepo(token){
   const H={Accept:'application/vnd.github+json',Authorization:'Bearer '+token};
   const g=guessRepo();if(g){const r=await fetch('https://api.github.com/repos/'+g,{headers:H});if(r.ok)return g}
@@ -175,6 +175,9 @@ async function findRepo(token){
 }
 function toast(m,bad){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center';document.body.appendChild(e)}
   e.style.background=bad?'#5a1010':'#e23636';e.style.border=bad?'2px solid #e23636':'0';e.textContent=m||'Сохранено на сайте. Сайт обновится через 1–2 минуты.';e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,bad?15000:6000)}
+async function checkSite(){let ok=false;
+  try{const j=await gh('/contents/index.html?ref='+encodeURIComponent(cfg.branch));ok=atob((j.content||'').replace(/\s/g,'')).includes('MARVELTEKA')}catch(e){}
+  if(!ok)throw new Error('Токен привязан к репозиторию «'+cfg.repo+'», а это не сайт MARVELTEKA. Создайте отдельный токен только для репозитория MARVELTEKA.')}
 async function probeWrite(br){
   const j=await gh('/git/ref/heads/'+encodeURIComponent(br)),name='marvelteka-probe-'+rid(3);
   await gh('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+name,sha:j.object.sha})});
@@ -187,7 +190,7 @@ async function start(){
   show(false)}
 $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';
   const token=$('pw').value.trim();cfg={repo:'',token,branch:'main'};
-  try{cfg.repo=await findRepo(token);const r=await gh('');cfg.branch=r.default_branch;await probeWrite(cfg.branch);await pagesBranch();localStorage.setItem('rvcfg',JSON.stringify(cfg));$('pw').value='';await load();await loadSettings();show(true)}
+  try{cfg.repo=await findRepo(token);const r=await gh('');cfg.branch=r.default_branch;await checkSite();await probeWrite(cfg.branch);await pagesBranch();localStorage.setItem('mtcfg',JSON.stringify(cfg));$('pw').value='';await load();await loadSettings();show(true)}
   catch(x){$('lerr').textContent=x.status===404?'Репозиторий не найден или токен не имеет к нему доступа':x.message;cfg=null}};
 $('out').onclick=logout;
 
