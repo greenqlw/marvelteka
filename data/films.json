@@ -119,14 +119,14 @@
   "dub": null,
   "episodes": [
    {
-    "id": "c4cbae96",
+    "id": "e4acbbac",
     "season": 1,
     "title": "Первый Сезон (Полностью)",
     "video": "https://vkvideo.ru/video-225658023_456239362",
     "dub": null
    },
    {
-    "id": "717615ad",
+    "id": "c57c727a",
     "season": 2,
     "title": "Второй Сезон (Полностью)",
     "video": "https://vkvideo.ru/video-225658023_456239363",
@@ -134,7 +134,8 @@
    }
   ],
   "trailers": [],
-  "created": 1797254825042
+  "created": 1797254825042,
+  "chrono": "1946"
  },
  {
   "id": "8c679ff903",
