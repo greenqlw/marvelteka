@@ -260,5 +260,35 @@
   "episodes": [],
   "trailers": [],
   "created": 1797256640879
+ },
+ {
+  "id": "cfbee82f70",
+  "title": "Забавный случай по дороге к молоту Тора (2011) / A Funny Thing Happened on the Way to Thor's Hammer",
+  "desc": "По пути в Нью-Мексико агент Фил Колсон останавливается на автозаправочной станции, чтобы купить закуски. Однако обычная остановка неожиданно превращается в небольшое приключение, когда в магазин врываются грабители.",
+  "year": "2011",
+  "release": "",
+  "upcoming": false,
+  "type": "short",
+  "genres": [
+   "боевик",
+   "научная фантастика",
+   "комедия"
+  ],
+  "director": "Лейтум",
+  "actors": "Кларк Грегг, Джессика Мануэль, Джефф Прюэтт, Зак Хадсон",
+  "country": "США",
+  "rating": 77,
+  "featured": false,
+  "hero": false,
+  "heroLabel": "",
+  "chrono": "2010",
+  "ours": false,
+  "doom": false,
+  "poster": "posters/cfbee82f70-0f958a.jpg",
+  "video": "https://vkvideo.ru/video-240721451_456239060",
+  "dub": null,
+  "episodes": [],
+  "trailers": [],
+  "created": 1797256870552
  }
 ]
