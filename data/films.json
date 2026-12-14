@@ -6,7 +6,7 @@
   "year": "2025",
   "release": "",
   "upcoming": false,
-  "type": "serial",
+  "type": "cartoonserial",
   "genres": [
    "боевик",
    "приключения",
@@ -25,28 +25,28 @@
   "dub": null,
   "episodes": [
    {
-    "id": "55659c15",
+    "id": "ef90f64d",
     "season": 1,
     "title": "В Логово Льва",
     "video": "https://vkvideo.ru/video-238771812_456240248?pl=-238771812_112",
     "dub": null
    },
    {
-    "id": "e26d9e03",
+    "id": "9b180847",
     "season": 1,
     "title": "Легенды и Ложь",
     "video": "https://vkvideo.ru/video-238771812_456244488?pl=-238771812_112",
     "dub": null
    },
    {
-    "id": "bf307c26",
+    "id": "b292ecdf",
     "season": 1,
     "title": "Потеря и Находка",
     "video": "https://vkvideo.ru/video-238771812_456240247?pl=-238771812_112",
     "dub": null
    },
    {
-    "id": "144c11f5",
+    "id": "dcae9dc5",
     "season": 1,
     "title": "Последняя Пантера",
     "video": "https://vkvideo.ru/video-238771812_456244899?pl=-238771812_112",
@@ -55,7 +55,9 @@
   ],
   "trailers": [],
   "created": 1797252212577,
-  "hero": false
+  "hero": false,
+  "heroLabel": "",
+  "chrono": "1260 до Н.Э."
  },
  {
   "id": "b3374b6cdc",
