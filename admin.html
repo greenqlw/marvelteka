@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель студии — MARVELTEKA</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:24px}
+form.f{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 110px;gap:12px}.three{display:grid;grid-template-columns:1fr 1fr 110px;gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--rec)}
+.trow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.item{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.item:first-child{border-top:0}.item img,.item .ph{width:46px;height:69px;object-fit:cover;border-radius:6px;background:var(--line)}
+.item .grow{flex:1;min-width:180px}.item small{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:14px}
+progress{width:100%;height:10px;accent-color:var(--rec)}.login{max-width:560px;margin:40px auto}.login ol{margin:0 0 16px;padding-left:20px;color:var(--muted);font-size:14px}.login code{background:var(--bg);padding:1px 5px;border-radius:4px}.ok{color:#a02020}.erow{display:grid;grid-template-columns:1fr 1.4fr 1.2fr auto;gap:8px;align-items:center}@media(max-width:700px){.erow{grid-template-columns:1fr auto}.erow input:nth-child(2),.erow input:nth-child(3){grid-column:1/-1}}.sblock{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.shead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shead input{width:70px}.shead b{font-size:15px}
+.frow{display:grid;grid-template-columns:1.3fr 1fr 1.4fr auto;gap:8px;align-items:center}@media(max-width:700px){.frow{grid-template-columns:1fr auto}.frow input:nth-child(2),.frow select{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="index.html"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>MARVELTEKA</a><nav><a href="index.html">На сайт</a><button class="btn sm" id="out" hidden>Выйти</button></nav></header>
+<div class="box login" id="login" hidden>
+  <h2 class="t">Вход для студии</h2>
+  <ol>
+    <li>На GitHub откройте Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
+    <li>В «Repository access» выберите только репозиторий этого сайта, в «Permissions → Contents» поставьте <b>Read and write</b>.</li>
+    <li>Скопируйте токен (начинается с <code>github_pat_</code>) и вставьте ниже. Он хранится только в этом браузере.</li>
+  </ol>
+  <form class="f" id="lf">
+    <label>Репозиторий <span class="hint">(владелец/название, например ivan/marvelteka)</span><input type="text" id="repo" required placeholder="владелец/репозиторий"></label>
+    <label>Токен<input type="password" id="pw" autocomplete="off" required></label>
+    <p class="err" id="lerr"></p><button class="btn rec">Войти</button></form>
+</div>
+<main id="panel" hidden>
+  <div class="box">
+    <h2 class="t" id="ftitle">Добавить фильм</h2>
+    <form class="f" id="form">
+      <label>Название<input type="text" id="title" required maxlength="100" placeholder="Например: Воин (2011) / Warrior"></label>
+      <label>Описание<textarea id="desc" rows="4" maxlength="1500"></textarea></label>
+      <div class="two"><label>Режиссёр<input type="text" id="director" maxlength="150"></label><label>Год<input type="number" id="year" min="1900" max="2100"></label></div>
+      <label>Актёры <span class="hint">(через запятую)</span><input type="text" id="actors" maxlength="500"></label>
+      <div class="three">
+        <label>Тип<select id="type"><option value="film">Фильм</option><option value="serial">Сериал</option><option value="cartoon">Мультфильм</option><option value="anime">Аниме</option></select></label>
+        <label>Страна<input type="text" id="country" maxlength="60" placeholder="США"></label>
+        <label>Оценка <span class="hint">(0–100)</span><input type="number" id="rating" min="0" max="100"></label>
+      </div>
+      <label>Жанры <span class="hint">(через запятую: боевик, драма)</span><input type="text" id="genres"></label>
+      <label class="chk"><input type="checkbox" id="ours"> Наш дубляж (попадёт в раздел «Наш дубляж»)</label>
+      <label class="chk"><input type="checkbox" id="doom"> Подготовка к Судному Дню (попадёт в одноимённую вкладку)</label>
+      <label class="chk"><input type="checkbox" id="featured"> Показывать в блоке «Мы рекомендуем»</label>
+      <label class="chk"><input type="checkbox" id="upc"> Фильм ещё не вышел (на сайте будут только трейлеры, блок «Скоро на сайте»)</label>
+      <label id="lrel" hidden>Дата выхода<input type="date" id="release"></label>
+      <label>Постер: загрузить файл <span class="hint">(JPG, PNG или WebP, лучше 2:3, до ~5 МБ; сохранится в папку posters/ репозитория)</span><input type="file" id="posterFile" accept="image/*"></label>
+      <label>или ссылка на постер<input type="text" id="poster" placeholder="https://… или posters/имя.jpg"></label>
+      <label id="lvid">Ссылка на фильм <span class="hint">(ссылка на VK Видео из адресной строки, например vk.com/video-123_456, или прямая ссылка на MP4)</span><input type="text" id="video" placeholder="https://vk.com/video-123_456"></label>
+      <label id="ldub">Ссылка на дорожку дубляжа <span class="hint">(необязательно: MP3/M4A той же длительности, что и фильм, либо ссылка на VK Видео с дубляжом)</span><input type="text" id="dub" placeholder="https://…/dub.mp3"></label>
+      <div id="leps" hidden><b style="font-size:15px">Сезоны и серии</b> <span class="hint">в каждом сезоне: название серии, ссылка на серию (VK или MP4), ссылка на дубляж (необязательно). Сезонов и серий можно добавить сколько нужно, зритель выберет сезон и серию на сайте.</span>
+        <div id="erows" style="display:grid;gap:8px;margin-top:8px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn rec sm" type="button" id="addseason">+ Добавить сезон</button></div>
+        <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Вставить весь сезон списком</summary>
+          <label style="margin-top:8px">Список серий <span class="hint">(по одной строке: просто ссылка, либо «Название | ссылка | ссылка на дубляж»)</span><textarea id="bulk" rows="6" placeholder="https://vk.com/video-1_2&#10;Финал | https://vk.com/video-1_3 | https://vk.com/video-1_4"></textarea></label>
+          <div style="display:flex;gap:8px;align-items:end;margin-top:8px"><label style="width:130px">В сезон №<input type="number" id="bulkSeason" min="1" value="1"></label><button class="btn sm" type="button" id="bulkAdd">Добавить из списка</button></div>
+        </details></div>
+      <div><b style="font-size:14px">Трейлеры</b> <span class="hint">ссылки на VK Видео или прямые ссылки на MP4, можно несколько</span>
+        <div id="trows" style="display:grid;gap:8px;margin-top:8px"></div>
+        <button class="btn sm" type="button" id="addtr" style="margin-top:8px">Добавить трейлер</button></div>
+      <p class="err" id="err" role="alert"></p>
+      <div style="display:flex;gap:10px"><button class="btn rec" id="save">Сохранить</button><button class="btn" type="button" id="cancel" hidden>Отмена</button></div>
+    </form>
+  </div>
+  <div class="box"><h2 class="t">Каталог</h2><p class="hint" style="margin:-8px 0 12px">Порядок здесь такой же, как у посетителей сайта. Меняйте стрелками ↑ ↓ (или «В начало»), затем нажмите «Сохранить порядок».</p><div id="list"></div><div id="ordbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px" hidden><button class="btn rec" id="ordsave" type="button">Сохранить порядок</button><button class="btn" id="ordcancel" type="button">Отмена</button><span class="hint" id="ordmsg"></span></div></div>
+  <div class="box">
+    <h2 class="t" id="a_ftitle">Добавить актёра</h2>
+    <form class="f" id="aform">
+      <div class="two" style="grid-template-columns:1fr 1fr"><label>Имя<input type="text" id="a_name" required maxlength="100" placeholder="Роберт Дауни мл."></label><label>Имя на оригинале <span class="hint">(необязательно)</span><input type="text" id="a_nameEn" maxlength="100" placeholder="Robert Downey Jr."></label></div>
+      <div class="two" style="grid-template-columns:1fr 1fr"><label>Дата рождения <span class="hint">(текстом, например 4 апреля 1965)</span><input type="text" id="a_born" maxlength="60"></label><label>Страна<input type="text" id="a_country" maxlength="60" placeholder="США"></label></div>
+      <label>Как актёр записан в списке «Актёры» у фильмов <span class="hint">(только если там написано иначе, чем в поле «Имя»; через запятую; тогда в фильме имя станет ссылкой на актёра)</span><input type="text" id="a_aliases" maxlength="200"></label>
+      <label>Информация об актёре<textarea id="a_bio" rows="5" maxlength="5000"></textarea></label>
+      <label>Фото/постер: загрузить файл <span class="hint">(JPG, PNG или WebP, лучше 2:3, сохранится в папку posters/ репозитория)</span><input type="file" id="a_photoFile" accept="image/*"></label>
+      <label>или ссылка на фото<input type="text" id="a_photo" placeholder="https://… или posters/имя.jpg"></label>
+      <div><b style="font-size:14px">В каких фильмах снимался</b> <span class="hint">название и роль; если этот фильм есть на сайте, выберите его в списке справа, и в фильмографии появится ссылка на него, а в фильме актёр станет ссылкой на свою страницу</span>
+        <div id="a_rows" style="display:grid;gap:8px;margin-top:8px"></div>
+        <button class="btn sm" type="button" id="a_add" style="margin-top:8px">+ Добавить фильм</button></div>
+      <p class="err" id="a_err" role="alert"></p>
+      <div style="display:flex;gap:10px"><button class="btn rec" id="a_save">Сохранить актёра</button><button class="btn" type="button" id="a_cancel" hidden>Отмена</button></div>
+    </form>
+  </div>
+  <div class="box"><h2 class="t">Актёры</h2><div id="a_list"></div></div>
+  <div class="box">
+    <h2 class="t">Страница «Подробнее про Судный День»</h2>
+    <p class="hint" style="margin:-8px 0 16px">Эта страница открывается по баннеру сверху на вкладке «Подготовка к Судному Дню». Баннер появится, как только вы заполните здесь хотя бы что-то.</p>
+    <form class="f" id="dform">
+      <label>Название фильма <span class="hint">(показывается в баннере и в заголовке страницы)</span><input type="text" id="d_title" maxlength="100" placeholder="Мстители: Судный День"></label>
+      <label>Текст о фильме<textarea id="d_text" rows="8" maxlength="20000"></textarea></label>
+      <label>Фон страницы: загрузить картинку <span class="hint">(JPG, PNG или WebP, лучше широкая, до 8 МБ; на сайте поверх неё ляжет лёгкое затемнение, чтобы текст читался)</span><input type="file" id="d_bgFile" accept="image/*"></label>
+      <label>или ссылка на фон <span class="hint">(чтобы убрать фон, очистите это поле)</span><input type="text" id="d_bg" placeholder="https://… или posters/имя.jpg"></label>
+      <div><b style="font-size:14px">Персонажи</b> <span class="hint">у каждого своя страница с постером и информацией; порядок можно менять стрелками</span>
+        <div id="d_rows" style="display:grid;gap:12px;margin-top:8px"></div>
+        <button class="btn rec sm" type="button" id="d_add" style="margin-top:8px">+ Добавить персонажа</button></div>
+      <p class="err" id="d_err" role="alert"></p>
+      <div><button class="btn rec" id="d_save">Сохранить страницу</button></div>
+    </form>
+  </div>
+  <div class="box">
+    <h2 class="t">Страницы и ссылки</h2>
+    <form class="f" id="sform">
+      <label>О нас <span class="hint">(показывается в разделе «О нас»)</span><textarea id="s_about" rows="3"></textarea></label>
+      <label>Наша команда <span class="hint">(по одной строке: имя и роль)</span><textarea id="s_team" rows="4"></textarea></label>
+      <label>Контакты<textarea id="s_contacts" rows="3"></textarea></label>
+      <label>Эл. почта<input type="text" id="s_email"></label>
+      <label>Telegram <span class="hint">(ссылка, начинается с https://)</span><input type="text" id="s_telegram"></label>
+      <label>ВКонтакте<input type="text" id="s_vk"></label>
+      <label>YouTube<input type="text" id="s_youtube"></label>
+      <label>Ссылка «Поддержать студию» <span class="hint">(донаты, Boosty и т. п.)</span><input type="text" id="s_donate"></label>
+      <p class="err" id="serr" role="status"></p>
+      <div><button class="btn rec">Сохранить страницы</button></div>
+    </form>
+  </div>
+</main>
+</div>
+<script>
+const $=i=>document.getElementById(i);let films=[],cast=[],dpage={},editId=null,newId=null,aEditId=null,aNewId=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TXT=['title','desc','director','year','actors','type','country','rating','genres','release','poster','video','dub'],CHK=['ours','featured','doom'],SK=['about','team','contacts','email','telegram','vk','youtube','donate'];
+const byOrder=(a,b)=>{const x=Number.isFinite(a.order),y=Number.isFinite(b.order);return x&&y?a.order-b.order:x?1:y?-1:(b.created||0)-(a.created||0)};let orderDirty=false;
+const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem('rvcfg')||'null')}catch(e){}
+
+/* --- работа с GitHub API --- */
+const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com/repos/'+cfg.repo+path,{cache:'no-store',...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){if(r.status===401){logout();throw new Error('Токен не подошёл, войдите заново')}const e=new Error(j.message||'Ошибка '+r.status);e.status=r.status;throw e}
+  return j}
+const q=p=>'/contents/'+p.split('/').map(encodeURIComponent).join('/');
+async function readJson(file,fallback){
+  try{const j=await gh(q(file)+'?ref='+encodeURIComponent(cfg.branch));return{data:JSON.parse(dec(j.content)),sha:j.sha}}
+  catch(e){if(e.status===404)return{data:fallback,sha:null};throw e}}
+async function mutate(file,fallback,fn,msg){
+  for(let i=0;i<3;i++){
+    const {data,sha}=await readJson(file,fallback),out=fn(data);
+    try{await gh(q(file),{method:'PUT',body:JSON.stringify({message:msg,content:enc(JSON.stringify(out,null,1)+'\n'),branch:cfg.branch,...(sha?{sha}:{})})});return out}
+    catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}}}
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('Не удалось прочитать файл'));r.readAsDataURL(f)});
+async function uploadPoster(file,id){
+  if(file.size>8*1024*1024)throw new Error('Постер слишком большой (больше 8 МБ). Сожмите картинку.');
+  const ext=(file.name.match(/\.(jpe?g|png|webp|gif|avif)$/i)||['','jpg'])[1].toLowerCase(),path='posters/'+id+'-'+rid(3)+'.'+ext;
+  await gh(q(path),{method:'PUT',body:JSON.stringify({message:'Постер: '+id,content:await fileB64(file),branch:cfg.branch})});return path}
+async function dropFile(path){try{const j=await gh(q(path)+'?ref='+encodeURIComponent(cfg.branch));await gh(q(path),{method:'DELETE',body:JSON.stringify({message:'Удалить '+path,sha:j.sha,branch:cfg.branch})})}catch(e){}}
+
+/* --- вход --- */
+function show(ok){$('login').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!ok}
+function logout(){cfg=null;try{localStorage.removeItem('rvcfg')}catch(e){}show(false)}
+function guessRepo(){const h=location.hostname,p=location.pathname.split('/').filter(Boolean);
+  if(!h.endsWith('.github.io'))return '';const o=h.split('.')[0];return o+'/'+((p[0]&&!/\.html?$/.test(p[0]))?p[0]:h)}
+async function start(){
+  if(cfg&&cfg.token){try{await load();await loadSettings();show(true);return}catch(e){if(!cfg)return}}
+  $('repo').value=(cfg&&cfg.repo)||guessRepo();show(false)}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';
+  const repo=$('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+  cfg={repo,token:$('pw').value.trim(),branch:'main'};
+  try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('У токена нет права записи (Contents: Read and write)');
+    cfg.branch=r.default_branch;localStorage.setItem('rvcfg',JSON.stringify(cfg));$('pw').value='';await load();await loadSettings();show(true)}
+  catch(x){$('lerr').textContent=x.status===404?'Репозиторий не найден или токен не имеет к нему доступа':x.message;cfg=null}};
+$('out').onclick=logout;
+
+/* --- каталог --- */
+async function load(){films=(await readJson('data/films.json',[])).data;films.sort(byOrder);cast=(await readJson('data/actors.json',[])).data;dpage=(await readJson('data/doom.json',{})).data||{};list();listA();fillD()}
+function list(){
+  $('list').innerHTML=films.length?films.map(f=>`<div class="item">${f.poster?`<img src="${esc(f.poster)}" alt="">`:'<div class="ph"></div>'}
+    <div class="grow"><b>${esc(f.title)}</b><br><small>${f.upcoming?'Скоро':'Вышел'} · трейлеров: ${(f.trailers||[]).length}${f.dub?' · есть дубляж':''}${f.featured?' · рекомендуем':''}</small></div>
+    <button class="btn sm" data-top="${esc(f.id)}" title="В начало" aria-label="В начало">⤒</button><button class="btn sm" data-up="${esc(f.id)}" aria-label="Выше">↑</button><button class="btn sm" data-dn="${esc(f.id)}" aria-label="Ниже">↓</button><button class="btn sm" data-e="${esc(f.id)}">Изменить</button><button class="btn sm" data-d="${esc(f.id)}">Удалить</button></div>`).join(''):'<p class="hint">Фильмов пока нет.</p>';
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(films.find(f=>f.id===b.dataset.e)));
+  const mv=(id,to)=>{const i=films.findIndex(f=>f.id===id);if(i<0)return;const j=to==='top'?0:i+to;if(j<0||j>=films.length||j===i)return;const [x]=films.splice(i,1);films.splice(j,0,x);orderDirty=true;list()};
+  document.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>mv(b.dataset.top,'top'));
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(b.dataset.up,-1));
+  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(b.dataset.dn,1));
+  $('ordbar').hidden=!orderDirty;
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const f=films.find(x=>x.id===b.dataset.d);
+    if(!confirm('Удалить «'+f.title+'» из каталога?'))return;b.disabled=true;
+    try{films=await mutate('data/films.json',[],a=>a.filter(x=>x.id!==f.id),'Удалить: '+f.title);films.sort(byOrder);orderDirty=false;if(/^posters\//.test(f.poster||''))dropFile(f.poster);list()}catch(x){alert(x.message);b.disabled=false}});
+}
+$('ordsave').onclick=async()=>{const ids=films.map(f=>f.id),m=$('ordmsg'),b=$('ordsave');b.disabled=true;m.textContent='Сохраняю…';
+  try{const out=await mutate('data/films.json',[],a=>{const pos=new Map(ids.map((id,i)=>[id,i]));let n=ids.length;
+      a.forEach(f=>{f.order=pos.has(f.id)?pos.get(f.id):n++});return a},'Изменить порядок фильмов');
+    films=out;films.sort(byOrder);orderDirty=false;list();m.textContent='';$('ordbar').hidden=true;alert('Порядок сохранён. На сайте он появится через 1–2 минуты.')}
+  catch(x){m.textContent=x.message}b.disabled=false};
+$('ordcancel').onclick=async()=>{try{films=(await readJson('data/films.json',[])).data;films.sort(byOrder);orderDirty=false;list()}catch(x){$('ordmsg').textContent=x.message}};
+function toggleUp(){const u=$('upc').checked,s=$('type').value==='serial';$('lrel').hidden=!u;$('lvid').hidden=u||s;$('ldub').hidden=u||s;$('leps').hidden=u||!s}
+$('upc').onchange=toggleUp;$('type').onchange=()=>{toggleUp();if($('type').value==='serial'&&!$('erows').children.length)addEp({season:1})};
+function seasonBlock(n){
+  for(const b of $('erows').children)if(+b.querySelector('.shead input').value===n)return b;
+  const b=document.createElement('div');b.className='sblock';
+  b.innerHTML='<div class="shead"><b>Сезон №</b><input type="number" min="1" aria-label="Номер сезона"><button class="btn sm" type="button" data-rs>Удалить сезон</button></div><div class="srows" style="display:grid;gap:8px"></div><div><button class="btn sm" type="button" data-ae>+ Добавить серию</button></div>';
+  b.querySelector('.shead input').value=n;
+  b.querySelector('[data-ae]').onclick=()=>addEp({season:+b.querySelector('.shead input').value||n});
+  b.querySelector('[data-rs]').onclick=()=>{if(b.querySelectorAll('.erow').length&&!confirm('Удалить сезон вместе с его сериями?'))return;b.remove()};
+  $('erows').appendChild(b);return b}
+function addEp(e){e=e||{};const b=seasonBlock(parseInt(e.season)||1),r=document.createElement('div');r.className='erow';
+  r.innerHTML='<input type="text" placeholder="Название серии" maxlength="100" aria-label="Название серии"><input type="text" placeholder="Ссылка на серию" aria-label="Ссылка на серию"><input type="text" placeholder="Ссылка на дубляж (необязательно)" aria-label="Ссылка на дубляж"><button class="btn sm" type="button" aria-label="Убрать серию">×</button>';
+  const i=r.querySelectorAll('input');i[0].value=e.title||'';i[1].value=e.video||'';i[2].value=e.dub||'';
+  r.querySelector('button').onclick=()=>r.remove();b.querySelector('.srows').appendChild(r)}
+$('addseason').onclick=()=>{const ns=[...$('erows').querySelectorAll('.shead input')].map(i=>+i.value||0);addEp({season:Math.max(0,...ns)+1})};
+$('bulkAdd').onclick=()=>{const sn=parseInt($('bulkSeason').value)||1;
+  $('bulk').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{const p=l.split('|').map(x=>x.trim());
+    const e=/^https?:\/\//i.test(p[0])?{video:p[0],dub:p[1]}:{title:p[0],video:p[1],dub:p[2]};addEp({season:sn,...e})});$('bulk').value=''};
+function addRow(t){const r=document.createElement('div');r.className='trow';
+  r.innerHTML='<input type="text" placeholder="Ссылка на видео трейлера" aria-label="Ссылка на трейлер"><input type="text" placeholder="Название трейлера" maxlength="80" aria-label="Название трейлера"><button class="btn sm" type="button" aria-label="Убрать">×</button>';
+  const i=r.querySelectorAll('input');if(t){i[0].value=t.url||'';i[1].value=t.title||''}
+  r.querySelector('button').onclick=()=>r.remove();$('trows').appendChild(r)}
+$('addtr').onclick=()=>addRow();
+function reset(){editId=null;newId=rid(5);$('form').reset();$('trows').innerHTML='';$('erows').innerHTML='';$('ftitle').textContent='Добавить фильм';$('cancel').hidden=true;$('err').textContent='';toggleUp()}
+function edit(f){reset();editId=f.id;$('ftitle').textContent='Изменить: '+f.title;$('cancel').hidden=false;
+  TXT.forEach(k=>{$(k).value=k==='genres'?(f.genres||[]).join(', '):(f[k]||'')});CHK.forEach(k=>$(k).checked=!!f[k]);$('upc').checked=!!f.upcoming;toggleUp();
+  (f.episodes||[]).slice().sort((x,y)=>(x.season||1)-(y.season||1)).forEach(addEp);(f.trailers||[]).forEach(addRow);scrollTo({top:0,behavior:'smooth'})}
+$('cancel').onclick=reset;
+$('form').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+  const v=k=>$(k).value.trim(),up=$('upc').checked,id=editId||newId;
+  const ser=v('type')==='serial',episodes=ser&&!up?[...document.querySelectorAll('#erows .sblock')].flatMap(bl=>{const sn=parseInt(bl.querySelector('.shead input').value)||1;return [...bl.querySelectorAll('.erow')].map(r=>{const i=r.querySelectorAll('input'),vid=i[1].value.trim();return vid?{id:rid(4),season:sn,title:i[0].value.trim().slice(0,100),video:vid,dub:i[2].value.trim()||null}:null}).filter(Boolean)}).sort((x,y)=>x.season-y.season):[];
+  if(!up&&!ser&&!v('video')){$('err').textContent='Укажите ссылку на фильм (или отметьте, что он ещё не вышел)';return}
+  if(!up&&ser&&!episodes.length){$('err').textContent='Добавьте хотя бы одну серию со ссылкой (или отметьте, что сериал ещё не вышел)';return}
+  $('save').disabled=true;$('err').textContent='Сохраняю…';
+  try{
+    let poster=v('poster');const pf=$('posterFile').files[0];if(pf)poster=await uploadPoster(pf,id);
+    const trailers=[...document.querySelectorAll('#trows .trow')].map(r=>{const i=r.querySelectorAll('input'),u=i[0].value.trim();return u?{id:rid(4),title:(i[1].value.trim()||'Трейлер').slice(0,80),url:u}:null}).filter(Boolean);
+    const t={title:v('title').slice(0,100),desc:v('desc').slice(0,1500),year:v('year').slice(0,4),release:up?v('release').slice(0,10):'',upcoming:up,type:v('type'),
+      genres:v('genres').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),director:v('director').slice(0,150),actors:v('actors').slice(0,500),
+      country:v('country').slice(0,60),rating:Math.max(0,Math.min(100,parseInt(v('rating'))||0)),featured:$('featured').checked,ours:$('ours').checked,doom:$('doom').checked,
+      poster:poster||null,video:ser?null:(v('video')||null),dub:ser?null:(v('dub')||null),episodes,trailers};
+    films=await mutate('data/films.json',[],a=>{const i=a.findIndex(x=>x.id===id);if(i<0)a.push({id,...t,created:Date.now()});else a[i]={...a[i],...t};return a},(editId?'Изменить: ':'Добавить: ')+t.title);
+    films.sort(byOrder);orderDirty=false;list();reset();$('err').innerHTML='<span class="ok">Сохранено. На сайте изменения появятся через 1–2 минуты (GitHub Pages пересобирает сайт).</span>'}
+  catch(x){$('err').textContent=x.message}
+  $('save').disabled=false};
+async function loadSettings(){const s=(await readJson('data/settings.json',{})).data;SK.forEach(k=>$('s_'+k).value=s[k]||'')}
+$('sform').onsubmit=async e=>{e.preventDefault();$('serr').textContent='Сохраняю…';const b={};SK.forEach(k=>b[k]=$('s_'+k).value.trim().slice(0,5000));
+  try{await mutate('data/settings.json',{},()=>b,'Обновить страницы и ссылки');$('serr').textContent='Сохранено. Сайт обновится через 1–2 минуты.'}catch(x){$('serr').textContent=x.message}};
+/* --- актёры --- */
+const A=k=>$('a_'+k),shortT=t=>String(t||'').replace(/\s*\(.*$/,'');
+const filmOpts=sel=>'<option value="">— нет на сайте —</option>'+[...films].sort((x,y)=>x.title.localeCompare(y.title,'ru')).map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${esc(f.title)}</option>`).join('');
+function addFilm(x){x=x||{};const r=document.createElement('div');r.className='frow';
+  r.innerHTML='<input type="text" placeholder="Название фильма" maxlength="120" aria-label="Название фильма"><input type="text" placeholder="Роль" maxlength="120" aria-label="Роль"><select aria-label="Фильм на сайте">'+filmOpts(x.filmId)+'</select><button class="btn sm" type="button" aria-label="Убрать">×</button>';
+  const i=r.querySelectorAll('input'),sel=r.querySelector('select');i[0].value=x.title||'';i[1].value=x.role||'';
+  sel.onchange=()=>{const f=films.find(z=>z.id===sel.value);if(f&&!i[0].value.trim())i[0].value=shortT(f.title)};
+  r.querySelector('button').onclick=()=>r.remove();A('rows').appendChild(r)}
+A('add').onclick=()=>addFilm();
+function listA(){
+  const L=[...cast].sort((x,y)=>(x.name||'').localeCompare(y.name||'','ru'));
+  A('list').innerHTML=L.length?L.map(a=>`<div class="item">${a.photo?`<img src="${esc(a.photo)}" alt="">`:'<div class="ph"></div>'}
+    <div class="grow"><b>${esc(a.name)}</b><br><small>фильмов: ${(a.films||[]).length}, из них на сайте: ${(a.films||[]).filter(x=>x.filmId&&films.some(f=>f.id===x.filmId)).length}</small></div>
+    <button class="btn sm" data-ea="${esc(a.id)}">Изменить</button><button class="btn sm" data-da="${esc(a.id)}">Удалить</button></div>`).join(''):'<p class="hint">Актёров пока нет.</p>';
+  document.querySelectorAll('.c-aid').forEach(sl=>{const cv=sl.value;sl.innerHTML=actorOpts(cv)});
+  document.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>editA(cast.find(a=>a.id===b.dataset.ea)));
+  document.querySelectorAll('[data-da]').forEach(b=>b.onclick=async()=>{const a=cast.find(x=>x.id===b.dataset.da);
+    if(!confirm('Удалить актёра «'+a.name+'»?'))return;b.disabled=true;
+    try{cast=await mutate('data/actors.json',[],l=>l.filter(x=>x.id!==a.id),'Удалить актёра: '+a.name);if(/^posters\//.test(a.photo||''))dropFile(a.photo);listA()}catch(x){alert(x.message);b.disabled=false}});
+}
+function resetA(){aEditId=null;aNewId=rid(5);$('aform').reset();A('rows').innerHTML='';A('ftitle').textContent='Добавить актёра';A('cancel').hidden=true;A('err').textContent=''}
+function editA(a){resetA();aEditId=a.id;A('ftitle').textContent='Изменить: '+a.name;A('cancel').hidden=false;
+  ['name','nameEn','born','country','aliases','bio','photo'].forEach(k=>A(k).value=a[k]||'');(a.films||[]).forEach(addFilm);$('aform').scrollIntoView({behavior:'smooth'})}
+A('cancel').onclick=resetA;
+$('aform').onsubmit=async e=>{e.preventDefault();A('err').textContent='';
+  const v=k=>A(k).value.trim(),id=aEditId||aNewId;
+  A('save').disabled=true;A('err').textContent='Сохраняю…';
+  try{
+    let photo=v('photo');const pf=A('photoFile').files[0];if(pf)photo=await uploadPoster(pf,'a'+id);
+    const fl=[...A('rows').querySelectorAll('.frow')].map(r=>{const i=r.querySelectorAll('input'),t=i[0].value.trim(),fid=r.querySelector('select').value;return (t||fid)?{title:t.slice(0,120),role:i[1].value.trim().slice(0,120),filmId:fid||null}:null}).filter(Boolean);
+    const t={name:v('name').slice(0,100),nameEn:v('nameEn').slice(0,100),born:v('born').slice(0,60),country:v('country').slice(0,60),aliases:v('aliases').slice(0,200),bio:v('bio').slice(0,5000),photo:photo||null,films:fl};
+    cast=await mutate('data/actors.json',[],a=>{const i=a.findIndex(x=>x.id===id);if(i<0)a.push({id,...t,created:Date.now()});else a[i]={...a[i],...t};return a},(aEditId?'Изменить актёра: ':'Добавить актёра: ')+t.name);
+    listA();resetA();A('err').innerHTML='<span class="ok">Сохранено. На сайте изменения появятся через 1–2 минуты (GitHub Pages пересобирает сайт).</span>'}
+  catch(x){A('err').textContent=x.message}
+  A('save').disabled=false};
+/* --- страница «Подробнее про Судный День» --- */
+const D=k=>$('d_'+k);
+const actorOpts=sel=>'<option value="">— нет —</option>'+[...cast].sort((x,y)=>(x.name||'').localeCompare(y.name||'','ru')).map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(a.name)}</option>`).join('');
+function addChar(c){c=c||{};const b=document.createElement('div');b.className='sblock cblock';b.dataset.id=c.id||rid(4);
+  b.innerHTML='<div class="shead"><b>Персонаж</b><button class="btn sm" type="button" data-up aria-label="Выше">↑</button><button class="btn sm" type="button" data-down aria-label="Ниже">↓</button><button class="btn sm" type="button" data-rm>Удалить</button></div>'+
+    '<label>Имя персонажа<input type="text" class="c-name" maxlength="100"></label>'+
+    '<label>Кто играет <span class="hint">(текстом, необязательно)</span><input type="text" class="c-actor" maxlength="100"></label>'+
+    '<label>Страница актёра на сайте <span class="hint">(если выбрать, имя актёра станет ссылкой на его страницу)</span><select class="c-aid">'+actorOpts(c.actorId)+'</select></label>'+
+    '<label>Информация о персонаже<textarea class="c-bio" rows="4" maxlength="5000"></textarea></label>'+
+    '<label>Постер: загрузить файл <span class="hint">(JPG, PNG или WebP, лучше 2:3)</span><input type="file" class="c-file" accept="image/*"></label>'+
+    '<label>или ссылка на постер<input type="text" class="c-photo" placeholder="https://… или posters/имя.jpg"></label>';
+  const g=k=>b.querySelector(k);g('.c-name').value=c.name||'';g('.c-actor').value=c.actorName||'';g('.c-bio').value=c.bio||'';g('.c-photo').value=c.photo||'';
+  g('[data-up]').onclick=()=>{const p=b.previousElementSibling;if(p)b.parentNode.insertBefore(b,p)};
+  g('[data-down]').onclick=()=>{const n=b.nextElementSibling;if(n)b.parentNode.insertBefore(n,b)};
+  g('[data-rm]').onclick=()=>{if(confirm('Удалить персонажа «'+(g('.c-name').value||'без имени')+'»? Изменение вступит в силу после «Сохранить страницу».'))b.remove()};
+  D('rows').appendChild(b)}
+D('add').onclick=()=>addChar();
+function fillD(){D('title').value=dpage.title||'';D('text').value=dpage.text||'';D('bg').value=dpage.bg||'';D('bgFile').value='';D('rows').innerHTML='';(dpage.characters||[]).forEach(addChar)}
+$('dform').onsubmit=async e=>{e.preventDefault();D('err').textContent='Сохраняю…';D('save').disabled=true;
+  try{
+    let bg=D('bg').value.trim();const bf=D('bgFile').files[0];if(bf)bg=await uploadPoster(bf,'doombg');
+    const chars=[];
+    for(const b of D('rows').querySelectorAll('.cblock')){
+      const g=k=>b.querySelector(k),name=g('.c-name').value.trim();if(!name)continue;
+      let photo=g('.c-photo').value.trim();const f=g('.c-file').files[0];if(f)photo=await uploadPoster(f,'c'+b.dataset.id);
+      chars.push({id:b.dataset.id,name:name.slice(0,100),actorName:g('.c-actor').value.trim().slice(0,100),actorId:g('.c-aid').value||null,bio:g('.c-bio').value.trim().slice(0,5000),photo:photo||null})}
+    const t={title:D('title').value.trim().slice(0,100),text:D('text').value.trim().slice(0,20000),bg:bg||null,characters:chars};
+    dpage=await mutate('data/doom.json',{},()=>t,'Обновить страницу «Судный День»');
+    fillD();D('err').innerHTML='<span class="ok">Сохранено. На сайте изменения появятся через 1–2 минуты (GitHub Pages пересобирает сайт).</span>'}
+  catch(x){D('err').textContent=x.message}
+  D('save').disabled=false};
+reset();resetA();start();
+</script>
+</body>
+</html>
