@@ -110,23 +110,23 @@
   "hero": false,
   "heroLabel": "",
   "ours": false,
-  "doom": false,
+  "doom": true,
   "poster": "posters/315c601474-5d913a.jpg",
   "video": null,
   "dub": null,
   "episodes": [
    {
-    "id": "c267a22b",
+    "id": "c4cbae96",
     "season": 1,
     "title": "Первый Сезон (Полностью)",
-    "video": "https://vkvideo.ru/video-225658023_456239362?pl=-225658023_48",
+    "video": "https://vkvideo.ru/video-225658023_456239362",
     "dub": null
    },
    {
-    "id": "3712f28d",
+    "id": "717615ad",
     "season": 2,
     "title": "Второй Сезон (Полностью)",
-    "video": "https://vkvideo.ru/video-225658023_456239363?pl=-225658023_48",
+    "video": "https://vkvideo.ru/video-225658023_456239363",
     "dub": null
    }
   ],
