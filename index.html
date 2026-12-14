@@ -88,7 +88,7 @@ body.bgd::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-
 .layout{grid-template-columns:minmax(0,1fr) 240px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 .pc{display:block;color:inherit;text-decoration:none}.pc .pic{margin-bottom:8px;transition:transform .2s,box-shadow .2s}.pc:hover .pic,.pc:focus-visible .pic{transform:translateY(-4px);box-shadow:0 10px 26px rgba(226,54,54,.35)}
-.pc b{display:block;font:600 14px/1.3 var(--body)}.pc small{color:var(--muted)}.pc:hover b{color:var(--rec)}
+.pc b{display:block;font:600 14px/1.3 var(--body)}.pc small{color:var(--muted)}.pc small.ch{display:block;color:var(--rec)}.pc:hover b{color:var(--rec)}
 .hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 28px;padding:48px 32px;min-height:320px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(10,10,11,.96) 25%,rgba(10,10,11,.35)),var(--hb) center/cover,#1a0505;border:1px solid var(--line)}
 .hero .k{font:600 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--rec)}.hero h2{font:400 clamp(34px,6vw,64px)/1 'Bebas Neue',var(--head);margin:8px 0 10px;max-width:16ch}
 .hero p{max-width:56ch;color:#d0d0d6;margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hero .btn{margin-right:8px}
@@ -100,7 +100,7 @@ body.bgd::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-
 <div class="wrap">
 <header class="top">
   <a class="logo" href="#/"><span class="mk">MARVEL</span>TEKA</a>
-  <nav class="main" id="nav"><a href="#/">Главная</a><a href="#/film">Фильмы</a><a href="#/serial">Сериалы</a><a href="#/cartoon">Мультфильмы</a><a href="#/soon">Скоро</a><a href="#/actors">Актёры</a><a href="#/p/contacts">Контакты</a></nav>
+  <nav class="main" id="nav"><a href="#/">Главная</a><a href="#/film">Фильмы</a><a href="#/serial">Сериалы</a><a href="#/cartoon">Мультфильмы</a><a href="#/short">Короткометражки</a><a href="#/soon">Скоро</a><a href="#/actors">Актёры</a><a href="#/p/contacts">Контакты</a></nav>
   <form class="search" id="sf" role="search"><input type="text" id="sq" placeholder="Поиск" aria-label="Поиск по названию, актёрам, режиссёру"><button class="btn sm">Найти</button></form>
 </header>
 <div class="layout"><main id="main"></main><aside id="side"></aside></div>
@@ -111,7 +111,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"
 const nl=s=>esc(s).replace(/\n/g,'<br>'),safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const fmt=t=>{t=isFinite(t)?t:0;const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const grads=['#e23636,#1c0606','#c02a2a,#1a1a1d','#7a1a1a,#2a0a0a','#d04444,#2a0c0c','#a02020,#240808'],PER=24;
-const TYPES={film:'Фильм',serial:'Сериал',cartoon:'Мультфильм',anime:'Аниме'};
+const TYPES={film:'Фильм',serial:'Сериал',cartoon:'Мультфильм',cartoonserial:'Мультсериал',short:'Короткометражка'};
 let films=[],cast=[],dpage={},S={},v=null,a=null,cur=null,srcObj=null,track='orig',seeking=false;
 const info=f=>{const d=f.release?new Date(f.release+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';return f.upcoming?(d?'Выход '+d:'Скоро на экранах'):f.year};
 const poster=f=>f.poster?`<img src="${esc(f.poster)}" alt="Постер: ${esc(f.title)}" loading="lazy">`:`<div class="ph" style="background:linear-gradient(160deg,${grads[parseInt(f.id.slice(0,2),16)%5]})">${esc(f.title)}</div>`;
@@ -161,28 +161,28 @@ const card=f=>`<article class="item"><a class="pic" href="#/film/${f.id}">${post
   (f.genres.length?`<p><b>Жанр:</b> ${esc(f.genres.join(' / '))}</p>`:'')+(f.director?`<p><b>Режиссёр:</b> ${esc(f.director)}</p>`:'')+
   (f.actors?`<p class="clip"><b>Актёры:</b> ${esc(f.actors)}</p>`:'')+(f.desc?`<p class="clip"><b>Описание:</b> ${esc(f.desc)}</p>`:'')+
   `<div class="act">${f.rating?`<span class="score" title="Оценка">${f.rating}</span>`:''}<a class="btn rec" href="#/film/${f.id}">${f.upcoming?'Смотреть трейлер':'Смотреть онлайн'}</a></div></div></article>`;
-const gcard=f=>`<a class="pc" href="#/film/${f.id}"><span class="pic">${poster(f)}${f.upcoming?'<span class="tag">Скоро</span>':''}</span><b>${esc(shortTitle(f.title))}</b><small>${esc(f.upcoming?info(f):f.year)}</small></a>`;
+const gcard=f=>`<a class="pc" href="#/film/${f.id}"><span class="pic">${poster(f)}${f.upcoming?'<span class="tag">Скоро</span>':''}</span><b>${esc(shortTitle(f.title))}</b><small>${esc(f.upcoming?info(f):f.year)}</small>${f.chrono?`<small class="ch">События: ${esc(f.chrono)}</small>`:''}</a>`;
 function hero(){const f=films.find(x=>x.hero)||films.find(x=>x.featured)||films[0];if(!f)return '';const bg=f.poster?` style="--hb:url(${esc(JSON.stringify(f.poster))})"`:'';
   return `<section class="hero"${bg}><span class="k">${esc(f.heroLabel||(f.upcoming?'Скоро в кино':'Выбор MARVELTEKA'))}</span><h2>${esc(shortTitle(f.title))}</h2>${f.desc?`<p>${esc(f.desc)}</p>`:''}<div><a class="btn rec" href="#/film/${f.id}">${f.upcoming?'Смотреть трейлер':'Смотреть онлайн'}</a><a class="btn" href="#/film/${f.id}">Подробнее</a></div></section>`}
 function pager(path,q,p,n){if(n<2)return '';let h='<nav class="pager" aria-label="Страницы">';for(let i=1;i<=n;i++){const u=new URLSearchParams(q);u.set('page',i);h+=`<a href="#${path}?${u}"${i===p?' aria-current="page"':''}>${i}</a>`}return h+'</nav>'}
 function list(path,q){
-  const T={'/':'Все фильмы и сериалы КВМ по хронологии','/film':'Фильмы','/cartoon':'Мультфильмы','/soon':'Скоро в кино','/serial':'Сериалы','/dub':'Наш дубляж','/doom':'Подготовка к Судному Дню'};
+  const T={'/':'Все фильмы и сериалы КВМ по хронологии','/film':'Фильмы','/cartoon':'Мультфильмы','/short':'Короткометражки','/soon':'Скоро в кино','/serial':'Сериалы','/dub':'Наш дубляж','/doom':'Подготовка к Судному Дню'};
   let r=films.filter(f=>path==='/doom'?f.doom:true);
-  if(path==='/film')r=r.filter(f=>f.type!=='serial');else if(path==='/serial')r=r.filter(f=>f.type==='serial');else if(path==='/cartoon')r=r.filter(f=>f.type==='cartoon'||f.type==='anime');else if(path==='/soon')r=r.filter(f=>f.upcoming);else if(path==='/doom')r=r.filter(f=>f.doom);
-  const g=q.get('genre'),y=q.get('year'),c=q.get('country'),s=(q.get('q')||'').toLowerCase();
-  if(g)r=r.filter(f=>f.genres.includes(g));if(y)r=r.filter(f=>f.year===y);if(c)r=r.filter(f=>f.country===c);
+  if(path==='/film')r=r.filter(f=>f.type==='film'||f.type==='cartoon');else if(path==='/serial')r=r.filter(f=>f.type==='serial');else if(path==='/cartoon')r=r.filter(f=>f.type==='cartoon'||f.type==='cartoonserial');else if(path==='/short')r=r.filter(f=>f.type==='short');else if(path==='/soon')r=r.filter(f=>f.upcoming);else if(path==='/doom')r=r.filter(f=>f.doom);
+  const g=q.get('genre'),y=q.get('year'),c=q.get('country'),ch=q.get('chrono'),s=(q.get('q')||'').toLowerCase();
+  if(g)r=r.filter(f=>f.genres.includes(g));if(y)r=r.filter(f=>f.year===y);if(c)r=r.filter(f=>f.country===c);if(ch)r=r.filter(f=>f.chrono===ch);
   if(s)r=r.filter(f=>(f.title+' '+f.actors+' '+f.director).toLowerCase().includes(s));
-  const p=Math.max(1,+q.get('page')||1),n=Math.ceil(r.length/PER)||1,flt=[g,y,c,q.get('q')].filter(Boolean).join(', ');
+  const p=Math.max(1,+q.get('page')||1),n=Math.ceil(r.length/PER)||1,flt=[g,y,ch&&'события '+ch,c,q.get('q')].filter(Boolean).join(', ');
   $('main').innerHTML=`<h1>${esc(T[path]||'Каталог')}${flt?': '+esc(flt):''}</h1>`+(path==='/doom'?dbanner():'')+(path==='/'&&!flt&&p===1?hero():'')+(r.length?'<div class="grid">'+r.slice((p-1)*PER,p*PER).map(gcard).join('')+'</div>':'<div class="none">Ничего не найдено.</div>')+pager(path,q,p,n);
   side();
 }
 const pool=()=>{return films;const {path}=parse(),m=path.match(/^\/film\/(\w+)/),c=m&&films.find(x=>x.id===m[1]),d=path==='/doom'||(c&&c.doom);return films.filter(x=>!!x.doom===!!d)};
 function side(){
-  const P=pool(),base=P.length&&P[0].doom?'#/doom':'#/',uniq=k=>[...new Set(P.flatMap(f=>k==='genres'?f.genres:[f[k]]).filter(Boolean))].sort();
+  const P=pool(),base=P.length&&P[0].doom?'#/doom':'#/',uniq=k=>[...new Set(P.flatMap(f=>k==='genres'?f.genres:[f[k]]).filter(Boolean))].sort((a,b)=>isNaN(a-b)?String(a).localeCompare(b,'ru'):a-b);
   const box=(t,k,key)=>{const u=uniq(k);return u.length?`<section class="box"><h4>${t}</h4><div class="tags">`+u.map(x=>`<a href="${base}?${key}=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')+'</div></section>':''};
   const mini=l=>l.slice(0,6).map(f=>`<a class="mini" href="#/film/${f.id}"><span>${poster(f)}</span><b>${esc(f.title)}</b></a>`).join('');
   const rec=P.filter(f=>f.featured),soon=P.filter(f=>f.upcoming);
-  $('side').innerHTML=box('По жанрам','genres','genre')+box('По году','year','year')+box('По странам','country','country')+
+  $('side').innerHTML=box('По жанрам','genres','genre')+box('По году выхода','year','year')+box('По году событий','chrono','chrono')+box('По странам','country','country')+
     (rec.length?`<section class="box"><h4>Мы рекомендуем</h4>${mini(rec)}</section>`:'')+(soon.length?`<section class="box"><h4>Скоро на сайте</h4>${mini(soon)}</section>`:'');
 }
 function page(k){
@@ -265,7 +265,7 @@ function doomChar(id){
 function filmPage(f){
   const row=(k,val)=>val?`<dt>${k}</dt><dd>${esc(val)}</dd>`:'';
   $('main').innerHTML=`<a class="back" href="#/">← К каталогу</a><h1>${esc(f.title)}</h1>${cdHtml(f)}${playerHtml}<div class="src" id="src"></div>
-    <dl class="facts">${row('Тип',TYPES[f.type])}${row(f.upcoming?'Выход':'Год',info(f))}${row('Страна',f.country)}${row('Жанр',f.genres.join(' / '))}${row('Режиссёр',f.director)}${castRow(f)}${row('Оценка',f.rating?f.rating+' из 100':'')}</dl>
+    <dl class="facts">${row('Тип',TYPES[f.type])}${row(f.upcoming?'Выход':'Год выхода',info(f))}${row('Год событий',f.chrono)}${row('Страна',f.country)}${row('Жанр',f.genres.join(' / '))}${row('Режиссёр',f.director)}${castRow(f)}${row('Оценка',f.rating?f.rating+' из 100':'')}</dl>
     ${f.desc?`<p class="descr">${nl(f.desc)}</p>`:''}`;
   document.title=f.title+' — MARVELTEKA';side();mount(f);startCd(f);scrollTo(0,0);
 }
