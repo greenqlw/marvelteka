@@ -44,9 +44,10 @@ progress{width:100%;height:10px;accent-color:var(--rec)}.login{max-width:560px;m
       <label>Название<input type="text" id="title" required maxlength="100" placeholder="Например: Воин (2011) / Warrior"></label>
       <label>Описание<textarea id="desc" rows="4" maxlength="1500"></textarea></label>
       <div class="two"><label>Режиссёр<input type="text" id="director" maxlength="150"></label><label>Год<input type="number" id="year" min="1900" max="2100"></label></div>
+      <label>Год событий (хронология) <span class="hint">(необязательно: в каком году происходят события, например 2023 для «Мстителей: Финал», хотя вышел он в 2019)</span><input type="text" id="chrono" maxlength="12" placeholder="2023"></label>
       <label>Актёры <span class="hint">(через запятую)</span><input type="text" id="actors" maxlength="500"></label>
       <div class="three">
-        <label>Тип<select id="type"><option value="film">Фильм</option><option value="serial">Сериал</option><option value="cartoon">Мультфильм</option><option value="anime">Аниме</option></select></label>
+        <label>Тип<select id="type"><option value="film">Фильм</option><option value="serial">Сериал</option><option value="cartoon">Мультфильм</option><option value="cartoonserial">Мультсериал</option><option value="short">Короткометражка</option></select></label>
         <label>Страна<input type="text" id="country" maxlength="60" placeholder="США"></label>
         <label>Оценка <span class="hint">(0–100)</span><input type="number" id="rating" min="0" max="100"></label>
       </div>
@@ -129,7 +130,7 @@ progress{width:100%;height:10px;accent-color:var(--rec)}.login{max-width:560px;m
 <script>
 const $=i=>document.getElementById(i);let films=[],cast=[],dpage={},editId=null,newId=null,aEditId=null,aNewId=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TXT=['title','desc','director','year','actors','type','country','rating','genres','release','poster','video','dub','heroLabel'],CHK=['ours','featured','doom','hero'],SK=['about','team','contacts','email','telegram','vk','youtube','donate'];
+const isS=t=>t==='serial'||t==='cartoonserial',TXT=['title','chrono','desc','director','year','actors','type','country','rating','genres','release','poster','video','dub','heroLabel'],CHK=['ours','featured','doom','hero'],SK=['about','team','contacts','email','telegram','vk','youtube','donate'];
 const byOrder=(a,b)=>{const x=Number.isFinite(a.order),y=Number.isFinite(b.order);return x&&y?a.order-b.order:x?-1:y?1:(a.created||0)-(b.created||0)};let orderDirty=false;
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('rvcfg')||'null')}catch(e){}
@@ -212,8 +213,8 @@ $('ordsave').onclick=async()=>{const ids=films.map(f=>f.id),m=$('ordmsg'),b=$('o
     films=out;films.sort(byOrder);orderDirty=false;list();m.textContent='';$('ordbar').hidden=true;alert('Порядок сохранён. На сайте он появится через 1–2 минуты.')}
   catch(x){m.textContent=x.message}b.disabled=false};
 $('ordcancel').onclick=async()=>{try{films=(await readJson('data/films.json',[])).data;films.sort(byOrder);orderDirty=false;list()}catch(x){$('ordmsg').textContent=x.message}};
-function toggleUp(){const u=$('upc').checked,s=$('type').value==='serial';$('lrel').hidden=!u;$('lvid').hidden=u||s;$('ldub').hidden=u||s;$('leps').hidden=u||!s}
-$('upc').onchange=toggleUp;$('type').onchange=()=>{toggleUp();if($('type').value==='serial'&&!$('erows').children.length)addEp({season:1})};
+function toggleUp(){const u=$('upc').checked,s=isS($('type').value);$('lrel').hidden=!u;$('lvid').hidden=u||s;$('ldub').hidden=u||s;$('leps').hidden=u||!s}
+$('upc').onchange=toggleUp;$('type').onchange=()=>{toggleUp();if(isS($('type').value)&&!$('erows').children.length)addEp({season:1})};
 function seasonBlock(n){
   for(const b of $('erows').children)if(+b.querySelector('.shead input').value===n)return b;
   const b=document.createElement('div');b.className='sblock';
@@ -242,7 +243,7 @@ function edit(f){reset();editId=f.id;$('ftitle').textContent='Изменить: 
 $('cancel').onclick=reset;
 $('form').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
   const v=k=>$(k).value.trim(),up=$('upc').checked,id=editId||newId;
-  const ser=v('type')==='serial',episodes=ser&&!up?[...document.querySelectorAll('#erows .sblock')].flatMap(bl=>{const sn=parseInt(bl.querySelector('.shead input').value)||1;return [...bl.querySelectorAll('.erow')].map(r=>{const i=r.querySelectorAll('input'),vid=i[1].value.trim();return vid?{id:rid(4),season:sn,title:i[0].value.trim().slice(0,100),video:vid,dub:i[2].value.trim()||null}:null}).filter(Boolean)}).sort((x,y)=>x.season-y.season):[];
+  const ser=isS(v('type')),episodes=ser&&!up?[...document.querySelectorAll('#erows .sblock')].flatMap(bl=>{const sn=parseInt(bl.querySelector('.shead input').value)||1;return [...bl.querySelectorAll('.erow')].map(r=>{const i=r.querySelectorAll('input'),vid=i[1].value.trim();return vid?{id:rid(4),season:sn,title:i[0].value.trim().slice(0,100),video:vid,dub:i[2].value.trim()||null}:null}).filter(Boolean)}).sort((x,y)=>x.season-y.season):[];
   if(!up&&!ser&&!v('video')){$('err').textContent='Укажите ссылку на фильм (или отметьте, что он ещё не вышел)';return}
   if(!up&&ser&&!episodes.length){$('err').textContent='Добавьте хотя бы одну серию со ссылкой (или отметьте, что сериал ещё не вышел)';return}
   $('save').disabled=true;$('err').textContent='Сохраняю…';
@@ -251,7 +252,7 @@ $('form').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
     const trailers=[...document.querySelectorAll('#trows .trow')].map(r=>{const i=r.querySelectorAll('input'),u=i[0].value.trim();return u?{id:rid(4),title:(i[1].value.trim()||'Трейлер').slice(0,80),url:u}:null}).filter(Boolean);
     const t={title:v('title').slice(0,100),desc:v('desc').slice(0,1500),year:v('year').slice(0,4),release:up?v('release').slice(0,10):'',upcoming:up,type:v('type'),
       genres:v('genres').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),director:v('director').slice(0,150),actors:v('actors').slice(0,500),
-      country:v('country').slice(0,60),rating:Math.max(0,Math.min(100,parseInt(v('rating'))||0)),featured:$('featured').checked,hero:$('hero').checked,heroLabel:v('heroLabel').slice(0,40),ours:$('ours').checked,doom:$('doom').checked,
+      country:v('country').slice(0,60),rating:Math.max(0,Math.min(100,parseInt(v('rating'))||0)),featured:$('featured').checked,hero:$('hero').checked,heroLabel:v('heroLabel').slice(0,40),chrono:v('chrono').slice(0,12),ours:$('ours').checked,doom:$('doom').checked,
       poster:poster||null,video:ser?null:(v('video')||null),dub:ser?null:(v('dub')||null),episodes,trailers};
     films=await mutate('data/films.json',[],a=>{if(t.hero)a.forEach(x=>{if(x.id!==id)x.hero=false});const i=a.findIndex(x=>x.id===id);if(i<0)a.push({id,...t,created:Date.now()});else a[i]={...a[i],...t};return a},(editId?'Изменить: ':'Добавить: ')+t.title);
     films.sort(byOrder);orderDirty=false;list();reset();$('err').innerHTML='<span class="ok">Сохранено. На сайте изменения появятся через 1–2 минуты (GitHub Pages пересобирает сайт).</span>'}
